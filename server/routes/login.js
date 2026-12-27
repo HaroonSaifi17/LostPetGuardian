@@ -1,3 +1,4 @@
+const { hashPassword } = require('../setup/password')
 const passport = require('passport')
 const router = require('express').Router()
 const jwt = require('jsonwebtoken')
@@ -13,7 +14,7 @@ passport.authenticate('local',{session:false}),
     })
       res.send({token:token}).end();
    } catch (error) {
-    res.status(401).send(error).end()
+    res.sendStatus(401)
    }
   }
 )
@@ -43,10 +44,11 @@ router.post(
   '/new',
   async (req,res)=>{
    try {
+      if (typeof req.body.password !== "string" || !req.body.password) return res.sendStatus(400)
       let user= new User({
         email:req.body.email,
         name:req.body.name,
-        password:req.body.password
+        passwordHash: await hashPassword(req.body.password)
       })
       await user.save()
       const token = jwt.sign({userId:user._id.toString(), userEmail:user.email },process.env.JWT_SECRET,{
@@ -54,7 +56,7 @@ router.post(
     })
       res.send({token:token}).end();
    } catch (error) {
-    res.status(401).send(error).end()
+    res.sendStatus(401)
    }
   }
 )

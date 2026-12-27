@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
-  password:String,
+  password: { type: String, select: false },
+  passwordHash: { type: String, select: false },
 })
 const User = mongoose.model('users', userSchema)
 module.exports = User
