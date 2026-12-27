@@ -8,3 +8,18 @@
   scroll-behavior: smooth;
   font-family: 'Inter', sans-serif;
 }
+
+html { scroll-padding-top: 5rem; }
+:focus-visible {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

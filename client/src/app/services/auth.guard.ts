@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
-import { environment } from 'src/environments/environment';
+import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router, UrlTree } from '@angular/router';
+
 
 @Injectable({
   providedIn: 'root'
@@ -8,13 +8,12 @@ import { environment } from 'src/environments/environment';
 export class AuthGuard implements CanActivate {
   constructor(private router: Router) {}
 
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
     const token = localStorage.getItem('token');
     if (token) {
       return true;
     } else {
-      this.router.navigate(['/login'])
-      return false;
+      return this.router.parseUrl('/login');
     }
   }
 }

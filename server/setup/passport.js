@@ -1,3 +1,4 @@
+const { verifyPassword } = require('./password')
 const passport = require('passport')
 const User = require('./../models/user')
 var GoogleStrategy = require('passport-google-oauth20').Strategy
@@ -12,7 +13,7 @@ passport.use(
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       callbackURL: process.env.CALLBACK_URL,
     },
-    async (req, accessToken, refreshToken, profile, done) => {
+    async (accessToken, refreshToken, profile, done) => {
       User.findOne({ email: profile._json.email })
         .then((user) => {
           if (user) {
@@ -52,10 +53,13 @@ passport.use('jwt',
 )
 passport.use(new LocalStrategy(
   async function(username, password, done) {
-    console.log(username,password,"hello")
-    let user=await User.findOne({ email:username })
-      if (!user) { return done(null, false); }
-      if (user.password!==password) { return done(null, false)}; 
-    return done(null,user)
+    try {
+      if (typeof username !== 'string') return done(null, false)
+      const user = await User.findOne({ email: username }).select('+password +passwordHash')
+      if (!user || !await verifyPassword(user, password)) return done(null, false)
+      return done(null, user)
+    } catch (error) {
+      return done(error)
+    }
   }
-));
+))
